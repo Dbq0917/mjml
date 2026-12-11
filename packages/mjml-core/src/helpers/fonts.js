@@ -3,12 +3,15 @@ import { forEach, map } from 'lodash'
 // eslint-disable-next-line import/prefer-default-export
 export function buildFontsTags(content, inlineStyle, fonts = {}) {
   const toImport = []
+  const lowerContent = content.toLowerCase()
 
   forEach(fonts, (url, name) => {
-    const regex = new RegExp(`"[^"]*font-family:[^"]*${name}[^"]*"`, 'gmi')
-    const inlineRegex = new RegExp(`font-family:[^;}]*${name}`, 'gmi')
+    const lowerName = name.toLowerCase()
+    const isUsed =
+      lowerContent.includes(lowerName) ||
+      inlineStyle.some((style) => style.toLowerCase().includes(lowerName))
 
-    if (content.match(regex) || inlineStyle.some((s) => s.match(inlineRegex))) {
+    if (isUsed) {
       toImport.push(url)
     }
   })

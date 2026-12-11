@@ -30,6 +30,8 @@ import { formatHtml } from './helpers/formatHtml'
 import suffixCssClasses from './helpers/suffixCssClasses'
 import mergeOutlookConditionnals from './helpers/mergeOutlookConditionnals'
 import minifyOutlookConditionnals from './helpers/minifyOutlookConditionnals'
+import optimizeInlineStyles from './helpers/optimizeInlineStyles'
+import collapseWhitespace from './helpers/collapseWhitespace'
 import defaultSkeleton from './helpers/skeleton'
 import loadSkeletonFromFile from './node-only/skeleton-loader'
 import { initializeType } from './types/type'
@@ -553,6 +555,7 @@ export default async function mjml2html(mjml, options = {}) {
     keepComments = true,
     minify = false,
     minifyOptions,
+    optimize = false,
     ignoreIncludes = true,
     juiceOptions = {},
     juicePreserveTags = null,
@@ -865,6 +868,15 @@ export default async function mjml2html(mjml, options = {}) {
   }
 
   content = mergeOutlookConditionnals(content)
+
+  // Fast, email-safe size optimization: dedupe repeated inline styles via
+  // head <style> blocks (with Outlook/MSO and presentational-attribute
+  // fallbacks) and collapse whitespace without a full HTML re-parse.
+  if (optimize) {
+    content = collapseWhitespace(content)
+    const optimized = optimizeInlineStyles(content)
+    content = optimized.html
+  }
 
   // PostProcessors
   if (minify) {

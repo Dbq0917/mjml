@@ -1,15 +1,5 @@
 // eslint-disable-next-line max-classes-per-file
-import {
-  get,
-  forEach,
-  identity,
-  reduce,
-  kebabCase,
-  find,
-  filter,
-  isNil,
-  omitBy,
-} from 'lodash'
+import { get, forEach, kebabCase, find, filter, isNil } from 'lodash'
 
 import MJMLParser from 'mjml-parser-xml'
 
@@ -159,20 +149,14 @@ export class BodyComponent extends Component {
   }
 
   htmlAttributes(attributes) {
-    const specialAttributes = {
-      style: (v) => this.styles(v),
-      default: identity,
-    }
-
-    return reduce(
-      omitBy(attributes, isNil),
-      (output, v, name) => {
-        const value = (specialAttributes[name] || specialAttributes.default)(v)
-
-        return `${output} ${name}="${value}"`
-      },
-      '',
-    )
+    let output = ''
+    Object.keys(attributes).forEach((name) => {
+      const value = attributes[name]
+      if (isNil(value)) return
+      const rendered = name === 'style' ? this.styles(value) : value
+      output += ` ${name}="${rendered}"`
+    })
+    return output
   }
 
   styles(styles) {
@@ -186,16 +170,16 @@ export class BodyComponent extends Component {
       }
     }
 
-    return reduce(
-      stylesObject,
-      (output, value, name) => {
+    let output = ''
+    if (stylesObject) {
+      Object.keys(stylesObject).forEach((name) => {
+        const value = stylesObject[name]
         if (!isNil(value)) {
-          return `${output}${name}:${value};`
+          output += `${name}:${value};`
         }
-        return output
-      },
-      '',
-    )
+      })
+    }
+    return output
   }
 
   renderChildren(children, options = {}) {
